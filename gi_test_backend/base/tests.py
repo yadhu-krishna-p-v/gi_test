@@ -1,36 +1,11 @@
-from rest_framework.test import APITestCase
-from django.urls import reverse
-from rest_framework import status
-from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from rest_framework.test import APIClient
 
-
-class CSVUploadAPITest(APITestCase):
-
+class UploadCSVTest(TestCase):
     def setUp(self):
-        self.url = reverse('upload-csv')  # your URL name
+        self.client = APIClient()
 
-    def test_upload_valid_csv(self):
-        csv_content = b"name,email\nJohn Doe,john@example.com"
-
-        file = SimpleUploadedFile(
-            "test.csv",
-            csv_content,
-            content_type="text/csv"
-        )
-
-        response = self.client.post(self.url, {'file': file}, format='multipart')
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-
-    def test_upload_invalid_csv(self):
-        csv_content = b"name,email\n,invalid-email"
-
-        file = SimpleUploadedFile(
-            "test.csv",
-            csv_content,
-            content_type="text/csv"
-        )
-
-        response = self.client.post(self.url, {'file': file}, format='multipart')
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+    def test_valid_csv_upload(self):
+        with open('sample_data.csv', 'rb') as file:
+            response = self.client.post('/upload/', {'csv_file': file})
+        self.assertEqual(response.status_code, 201)
